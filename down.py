@@ -9,17 +9,7 @@ down_fold = "Downloads"
 os.makedirs(down_fold, exist_ok=True)
 
 # functions
-
-def down_aud():
-    url = url_entry.get().strip()
-
-    if not url:
-        messagebox.showwarning(
-            "Missing URL",
-            "Please enter a URL first."
-        )
-        return
-
+def download_worker(url):
     options = {
         "format": "bestaudio/best",
         "outtmpl": "Downloads/%(title)s.%(ext)s",
@@ -49,13 +39,30 @@ def down_aud():
             str(e)
         )
 
+def down_aud():
+    url = url_entry.get().strip()
+
+    if not url:
+        messagebox.showwarning(
+            "Missing URL",
+            "Please enter a URL first."
+        )
+        return
+
+    thread = threading.Thread(
+        target=download_worker,
+        args=(url,)
+    )
+
+    thread.start()
+
 root =tk.Tk()
 
-root.title("auds down!")
+root.title("AVfetch!")
 root.geometry("500x250")
 root.resizable(False, False)
 
-label = tk.Label(root, text="Paste Video URL!")
+label = tk.Label(root, text="Paste URL here:")
 label.pack()
 
 url_entry = tk.Entry(root)
